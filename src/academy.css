@@ -8,7 +8,8 @@
   overflow: hidden;
   position: sticky;
   top: 78px;
-  max-height: calc(100vh - 95px);
+  max-height: calc(100dvh - 164px);
+  min-height: 280px;
   display: flex;
   flex-direction: column;
 }
@@ -38,19 +39,43 @@
   overflow: auto;
   scrollbar-width: thin;
 }
-.course-list .find {
-  width: calc(100% - 14px);
-  margin: 0 7px;
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--card);
+.course-search {
+  padding: 0 19px 6px;
+}
+.course-search .find {
+  width: 100%;
+}
+.lesson input[type="number"] {
+  width: 132px;
+}
+.academy {
+  --blue: #3568b1;
+  --purple: #7356bd;
+  --ochre: #9d601c;
+  --chapter: var(--link);
+}
+.dark .academy {
+  --blue: #8ab7fc;
+  --purple: #b6a0fc;
+  --ochre: #f3bd76;
+}
+.academy [data-chapter="1"],
+.lesson-tiles button:nth-child(2) {
+  --chapter: var(--blue);
+}
+.academy [data-chapter="2"],
+.lesson-tiles button:nth-child(3) {
+  --chapter: var(--purple);
+}
+.academy [data-chapter="3"] {
+  --chapter: var(--ochre);
 }
 .course-list h3 {
-  color: var(--muted);
-  font-size: 12px;
-  letter-spacing: 0.5px;
-  margin: 16px 9px 6px;
+  color: var(--chapter);
+  font-size: 13px;
+  gap: 8px;
+  flex-wrap: nowrap;
+  margin: 17px 9px 7px;
 }
 .course-entry,
 .chapter-menu {
@@ -58,16 +83,30 @@
   align-items: center;
   text-align: left;
   border-radius: 8px;
-  padding: 9px 10px;
+  padding: 8px 10px;
   gap: 12px;
   width: 100%;
   font-size: 14px;
 }
 .course-entry span {
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 520;
-  min-width: 17px;
+  font-size: 11px;
+  color: var(--text);
+  font-weight: 550;
+  min-width: 23px;
+  line-height: 23px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--bg);
+  position: relative;
+}
+.course-entry:not(:last-child) span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  height: 16px;
+  width: 1px;
+  background: var(--line);
 }
 .course-entry svg,
 .chapter-menu svg {
@@ -86,37 +125,97 @@
   font-weight: 600;
 }
 .course-entry[aria-current] span {
-  color: inherit;
+  color: var(--card);
+  background: var(--chapter);
+}
+.course-entry[aria-current] {
+  background: color-mix(in srgb, var(--chapter) 10%, var(--card));
+  color: var(--chapter);
+}
+.course-entry[aria-current] svg {
+  color: var(--chapter);
 }
 .chapter-menu {
   display: none;
 }
 .lesson,
 .quickcheck {
-  padding: clamp(18px, 2vw, 34px);
+  --inset: clamp(20px, 2vw, 32px);
+  padding: var(--inset);
+}
+.lesson-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--chapter);
+  background: color-mix(in srgb, var(--chapter) 8%, var(--card));
+  min-height: 126px;
+  margin: calc(-1 * var(--inset)) calc(-1 * var(--inset)) 19px;
+  padding-inline: var(--inset) 1%;
+  border-radius: 12px 12px 0 0;
+}
+.lesson-heading > div {
+  padding-block: 16px;
+}
+.lesson-art {
+  width: min(41%, 290px);
+  height: 128px;
+  flex-shrink: 0;
+}
+.lesson-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-weight: 550;
+  font-size: 12px;
+}
+.lesson-kicker span {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--chapter) 11%, transparent);
 }
 .lesson h2 {
-  font-size: clamp(21px, 1.7vw, 28px);
-  margin: 16px 0 10px;
-  font-weight: 680;
+  font-size: clamp(23px, 2vw, 32px);
+  line-height: 1.3;
+  margin-top: 9px;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.lesson-en {
+  color: var(--text);
+  font-size: 13px;
+  margin-top: 3px;
+  letter-spacing: 0.3px;
 }
 .lesson p {
   font-size: 15px;
   line-height: 1.85;
 }
-.lesson p + p {
-  margin-top: 8px;
+.lesson .exercise-hint {
+  margin-top: -7px;
+  font-size: 14px;
 }
 .lesson .cap a {
   font-size: 13px;
 }
 .lab-example {
-  margin-top: 22px;
-  padding-top: 22px;
+  margin-top: 18px;
+  padding-top: 18px;
   border-top: 1px solid var(--line);
   gap: 14px;
 }
-.lab-example > h3 svg,
+.exercise-title h3,
+.quickcheck b {
+  font-size: 17px;
+  gap: 7px;
+}
+.exercise-title h3 {
+  flex-wrap: nowrap;
+}
+.exercise-title h3 svg,
 .quickcheck svg,
 .course-level h2 svg {
   color: var(--link);
@@ -136,18 +235,48 @@
   border-radius: 10px;
   text-align: left;
 }
-.lesson-tiles button[aria-pressed="true"],
 .quiz-options .right {
   background: var(--soft);
   border-color: var(--accent);
   color: var(--link);
 }
-.lesson-tiles button:hover {
-  border-color: var(--link);
+.lesson-tiles button {
+  position: relative;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
-.lesson-tiles span {
-  font-weight: 550;
-  font-size: 13px;
+.lesson-tiles button:hover,
+.lesson-tiles button[aria-pressed="true"] {
+  border-color: var(--chapter);
+  background: color-mix(in srgb, var(--chapter) 5%, var(--card));
+}
+.lesson-tiles button[aria-pressed="true"] {
+  box-shadow: 0 0 0 0.5px var(--chapter);
+}
+.lesson-tiles .row {
+  font-weight: 600;
+  font-size: 14px;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.tile-symbol {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--chapter) 11%, var(--card));
+  color: var(--chapter);
+}
+.tile-radio {
+  color: color-mix(in srgb, var(--muted) 50%, var(--card));
+  margin-left: auto;
+}
+[aria-pressed="true"] .tile-radio {
+  color: var(--card);
+  fill: var(--chapter);
 }
 .lesson-tiles strong {
   display: block;
@@ -156,7 +285,7 @@
   margin: 7px 0 0;
 }
 .lesson-demo {
-  padding: 18px 20px;
+  padding: 15px 18px;
   border-radius: 10px;
   background: var(--hover);
 }
@@ -169,6 +298,17 @@
 }
 .quickcheck {
   padding-block: 20px;
+}
+.passed {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--link);
+  font-weight: 600;
+}
+.passed svg.lucide {
+  width: 16px;
+  height: 16px;
 }
 .quickcheck h3 {
   margin: 14px 0;
@@ -191,6 +331,10 @@
   line-height: 24px;
   font-weight: 600;
 }
+.quiz-options button[aria-pressed="true"] span {
+  background: var(--card);
+  color: inherit;
+}
 .quickcheck p {
   margin-top: 12px;
 }
@@ -199,6 +343,11 @@
   color: #a25416;
   background: #fff2dd;
   border-color: #eda951;
+}
+.dark .quickcheck .wrong,
+.dark .quickcheck .retry {
+  background: #463322;
+  color: #ffcc8e;
 }
 .quickcheck .retry {
   padding: 10px 14px;
@@ -219,6 +368,10 @@
   .lesson-tiles button {
     padding: 10px;
   }
+  .lesson-tiles .row {
+    font-size: 13px;
+    gap: 5px;
+  }
   .quiz-options {
     grid-template-columns: 1fr;
   }
@@ -237,17 +390,20 @@
   .curriculum {
     position: static;
     max-height: none;
+    min-height: 0;
   }
+  .course-search,
   .course-list {
     display: none;
   }
+  .expanded .course-search,
   .expanded .course-list {
     display: block;
     max-height: 55vh;
   }
   .lesson,
   .quickcheck {
-    padding: 16px;
+    --inset: 16px;
   }
   .lesson-tiles strong {
     font-size: 16px;
@@ -257,12 +413,50 @@
   }
 }
 @media (max-width: 600px) {
+  .lesson-heading {
+    min-height: 100px;
+    margin-bottom: 14px;
+  }
+  .lesson-heading > div {
+    padding-block: 14px;
+  }
+  .lesson-art {
+    height: auto;
+    width: 37%;
+  }
+  .lesson-kicker {
+    gap: 4px;
+    font-size: 11px;
+  }
+  .lesson-kicker span {
+    padding: 2px 6px;
+  }
+  .lesson h2 {
+    font-size: 21px;
+  }
+  .lesson-en {
+    font-size: 12px;
+  }
+  .exercise-title h3 {
+    font-size: 15px;
+  }
+  .exercise-title {
+    gap: 5px;
+  }
+  .lesson-tiles .row {
+    gap: 9px;
+  }
+  .lesson-tiles .tile-radio {
+    position: absolute;
+    right: 12px;
+  }
   .lesson-tiles {
     grid-template-columns: 1fr;
   }
   .lesson-tiles button {
     display: flex;
     align-items: center;
+    padding-right: 39px;
     justify-content: space-between;
     gap: 6px;
   }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   ArrowRight,
   ArrowLeft,
@@ -8,6 +8,12 @@ import {
   Files,
   ChartNoAxesCombined,
   BookOpen,
+  Globe2,
+  Network,
+  ChartColumn,
+  CloudDownload,
+  Circle,
+  CircleCheck,
   Lightbulb,
   ChevronDown,
   GraduationCap,
@@ -29,7 +35,10 @@ import { lessons, checks, modules, findLessons } from "./course";
 import { initial, simulate, units, keys } from "./simulation";
 import { variables } from "./learn";
 import { examples } from "./queries.js";
+import { LessonArt } from "./LessonArt";
 import "./academy.css";
+
+const chapterIcons = [Globe2, Network, ChartColumn, CloudDownload];
 
 const number = (i: number) => String(i + 1).padStart(2, "0");
 const labels = [
@@ -69,7 +78,7 @@ function Example({ i }: { i: number }) {
     </button>
   );
   const inspect = (title: string, body: string, button: React.ReactNode) => (
-    <div className="lesson-demo">
+    <div className="lesson-demo" aria-live="polite">
       <h3>{title}</h3>
       <p>{body}</p>
       {button}
@@ -114,8 +123,15 @@ function Example({ i }: { i: number }) {
           {tiles.map(({ icon: Icon, label, sub, value }, j) => (
             <button key={j} aria-pressed={n === j} onClick={() => pick(j)}>
               <span className="row">
-                <Icon />
+                <span className="tile-symbol">
+                  <Icon />
+                </span>
                 {label}
+                {n === j ? (
+                  <CircleCheck className="tile-radio" />
+                ) : (
+                  <Circle className="tile-radio" />
+                )}
               </span>
               <strong>{value}</strong>
               <small>{sub}</small>
@@ -415,7 +431,7 @@ function Example({ i }: { i: number }) {
 
 const storageKey = "dhs-academy-checks-v1";
 export default function Academy() {
-  const { p, t, go } = useApp();
+  const { p, t, go, en } = useApp();
   const i = Number.isInteger(+p.lesson) && lessons[+p.lesson] ? +p.lesson : 0;
   const lesson = lessons[i];
   const [search, setSearch] = useState(""),
@@ -432,6 +448,7 @@ export default function Academy() {
     }
   });
   const module = modules.find(([a, b]) => a <= i && i < b)!;
+  const chapter = modules.indexOf(module);
   const choose = (j: number) => {
     go("academy", { lesson: String(j) });
     toggle(false);
@@ -444,6 +461,27 @@ export default function Academy() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [i]);
+  const courseList = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = courseList.current;
+    if (!list) return;
+    const reveal = () => {
+      if (!list.clientHeight || search) return;
+      const active = list
+        .querySelector('[aria-current="step"]')
+        ?.getBoundingClientRect();
+      if (!active) return;
+      const { top, bottom } = list.getBoundingClientRect();
+      if (active.top < top || active.bottom > bottom) {
+        list.scrollTop +=
+          active.top - top - (list.clientHeight - active.height) / 2;
+      }
+    };
+    const observer = new ResizeObserver(reveal);
+    observer.observe(list);
+    reveal();
+    return () => observer.disconnect();
+  }, [i, search, menu, en]);
   const answer = (choice: number) => {
     setAttempt({ ...attempt, [i]: choice });
     if (choice === correct && !done.includes(i)) {
@@ -481,7 +519,7 @@ export default function Academy() {
             <ChevronDown />
           </button>
         </div>
-        <div className="course-list">
+        <div className="course-search">
           <Find
             value={search}
             change={setSearch}
@@ -490,6 +528,8 @@ export default function Academy() {
               "Search lessons and variables",
             )}
           />
+        </div>
+        <div className="course-list" ref={courseList}>
           {!found.length && (
             <div className="empty">
               {t("没有匹配章节", "No matching lessons")}
@@ -498,12 +538,16 @@ export default function Academy() {
               </Button>
             </div>
           )}
-          {modules.map(([a, b, title, en]) => {
+          {modules.map(([a, b, title, en], index) => {
+            const Icon = chapterIcons[index];
             const group = found.filter((x) => x.i >= a && x.i < b);
             if (!group.length) return null;
             return (
-              <section key={title}>
-                <h3>{t(title, en)}</h3>
+              <section key={title} data-chapter={index}>
+                <h3 className="row">
+                  <Icon />
+                  {t(title, en)}
+                </h3>
                 {group.map(({ lesson: l, i: j }) => (
                   <button
                     className="course-entry"
@@ -527,39 +571,45 @@ export default function Academy() {
       </section>
       <div className="stack">
         <section className="card lesson">
-          <div className="cap">
-            <div className="row">
-              <span className="tag">{t(module[2], module[3])}</span>
-              <small>
-                {number(i)} / {lessons.length}
-              </small>
+          <div className="lesson-heading" data-chapter={chapter}>
+            <div>
+              <div className="lesson-kicker">
+                <span>{t(module[2], module[3])}</span>
+                {t(`第 ${number(i)} 节`, `Lesson ${number(i)}`)} /{" "}
+                {lessons.length}
+              </div>
+              <h2>{t(lesson[0], lesson[1])}</h2>
+              {!en && <div className="lesson-en">{lesson[1]}</div>}
             </div>
-            <Link href={sources[lesson[4] as keyof typeof sources]}>
-              {t("官方参考", "Official source")}
-            </Link>
+            <LessonArt chapter={chapter} />
           </div>
-          <h2>{t(lesson[0], lesson[1])}</h2>
           {i === 0 && (
             <p>
               {t(
-                "The Demographic and Health Surveys Program（DHS，人口与健康调查项目）在多个国家开展标准化抽样调查，内容涵盖生育、死亡、营养、妇幼健康与家庭生活条件。",
+                "人口与健康调查项目（DHS）在多个国家开展标准化抽样调查，涵盖生育、死亡、营养、妇幼健康和家庭生活条件。",
                 "The Demographic and Health Surveys Program runs standardized sample surveys on fertility, mortality, nutrition, maternal and child health, and household conditions.",
               )}
             </p>
           )}
-          <p>
-            {i === 0
-              ? t(
-                  "以孟加拉国为例，点击下方三项，看看同一次调查能提供哪些信息。",
-                  "Select a tab below to explore three kinds of information from the same Bangladesh survey.",
-                )
-              : t(lesson[2], lesson[3])}
-          </p>
+          {i !== 0 && <p>{t(lesson[2], lesson[3])}</p>}
           <section className="lab-example stack">
-            <h3 className="row">
-              <Lightbulb />
-              {t(labels[i][0], labels[i][1])}
-            </h3>
+            <div className="cap exercise-title">
+              <h3 className="row">
+                <Lightbulb />
+                {t(labels[i][0], labels[i][1])}
+              </h3>
+              <Link href={sources[lesson[4] as keyof typeof sources]}>
+                {t("官方参考", "Official source")}
+              </Link>
+            </div>
+            {i === 0 && (
+              <p className="exercise-hint">
+                {t(
+                  "点击下方选项，查看孟加拉国 2017–18 年调查的不同信息。",
+                  "Select an option to explore the 2017–18 Bangladesh survey.",
+                )}
+              </p>
+            )}
             <Example i={i} key={i} />
           </section>
         </section>
@@ -568,9 +618,16 @@ export default function Academy() {
             <GraduationCap />
             <b>{t("随堂自测", "Quick check")}</b>
             <small>
-              {t(
-                "答对后自动保存本节进度",
-                "Correct answers save progress locally",
+              {done.includes(i) ? (
+                <span className="passed">
+                  <CheckCircle2 />
+                  {t("本节已掌握", "Lesson passed")}
+                </span>
+              ) : (
+                t(
+                  "答对后自动保存本节进度",
+                  "Correct answers save progress locally",
+                )
               )}
             </small>
           </div>

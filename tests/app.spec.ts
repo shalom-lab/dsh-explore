@@ -180,9 +180,20 @@ test("academy explores real survey, validates answers, remembers progress and se
   await page.locator(".quiz-options button").last().click();
   await page.reload();
   await expect(page.locator("progress")).toHaveAttribute("value", "1");
+  await page.setViewportSize({ width: 1280, height: 625 });
   await page.getByPlaceholder("搜索课程、变量或关键词").fill("V005");
   await page.locator(".course-entry").filter({ hasText: "权重与方差" }).click();
   await expect(page.locator(".lab-example")).toContainText("0.75");
+  await expect(
+    page.locator('.course-entry[aria-current="step"]'),
+  ).toBeInViewport({ ratio: 1 });
+  const weight = page.getByRole("spinbutton", { name: "V005" });
+  await expect(weight).toHaveValue("750000");
+  await weight.fill("12345678");
+  await expect(page.locator(".lab-example")).toContainText("12.345678");
+  expect(await weight.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
   await page.getByPlaceholder(/搜索国家/).fill("分层整群抽样");
   await page
     .locator(".search button")
