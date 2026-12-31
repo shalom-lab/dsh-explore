@@ -1136,3 +1136,40 @@ footer {
 .matrix .dot.picked {
   outline-color: var(--link);
 }
+.timeline-sort {
+  gap: 6px;
+}
+.timeline-sort label {
+  font-weight: 550;
+}
+.timeline-sort select {
+  font-weight: 450;
+}
+.timeline-sort button {
+  color: var(--link);
+  font-size: 13px;
+}
+.matrix-value {
+  display: inline-block;
+  float: right;
+  max-width: 135px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--link);
+  font-size: 12px;
+  margin: 1px 9px 0 12px;
+}
+.matrix :is(td, th):first-child:has(.matrix-value) {
+  min-width: 231px;
+}
+@media (max-width: 680px) {
+  .matrix :is(td, th):first-child:has(.matrix-value) {
+    min-width: 145px;
+    max-width: 145px;
+  }
+  .matrix-value {
+    display: block;
+    float: none;
+    margin: 0;
+  }
+}

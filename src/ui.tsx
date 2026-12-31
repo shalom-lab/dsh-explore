@@ -345,6 +345,7 @@ export function Grid({
   size = 15,
   mark,
   sticky = false,
+  externalSort,
 }: {
   rows: any[];
   cols?: Col[];
@@ -352,6 +353,11 @@ export function Grid({
   size?: number;
   mark?: (r: any) => boolean;
   sticky?: boolean;
+  externalSort?: {
+    id: string;
+    desc: boolean;
+    change: (id: string, desc: boolean) => void;
+  };
 }) {
   const { t } = useApp(),
     [sorting, setSort] = useState<SortingState>([]);
@@ -375,8 +381,24 @@ export function Grid({
   const table = useReactTable({
     columns,
     data: rows,
-    state: { sorting, pagination },
-    onSortingChange: setSort,
+    state: {
+      sorting: externalSort
+        ? [{ id: externalSort.id, desc: externalSort.desc }]
+        : sorting,
+      pagination,
+    },
+    manualSorting: !!externalSort,
+    enableMultiSort: !externalSort,
+    enableSortingRemoval: !externalSort,
+    onSortingChange: externalSort
+      ? (update) => {
+          const current = [{ id: externalSort.id, desc: externalSort.desc }];
+          const next = (
+            typeof update === "function" ? update(current) : update
+          )[0];
+          if (next) externalSort.change(next.id, next.desc);
+        }
+      : setSort,
     onPaginationChange: setPage,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -396,7 +418,17 @@ export function Grid({
             {table.getHeaderGroups().map((g) => (
               <tr key={g.id}>
                 {g.headers.map((h) => (
-                  <th key={h.id} onClick={h.column.getToggleSortingHandler()}>
+                  <th
+                    key={h.id}
+                    aria-sort={
+                      h.column.getIsSorted() === "asc"
+                        ? "ascending"
+                        : h.column.getIsSorted() === "desc"
+                          ? "descending"
+                          : undefined
+                    }
+                    onClick={h.column.getToggleSortingHandler()}
+                  >
                     {flexRender(h.column.columnDef.header, h.getContext())}{" "}
                     {h.column.getIsSorted() === "asc" ? (
                       "↑"

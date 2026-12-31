@@ -32,7 +32,9 @@ import {
 import { AppContext, Button, Find, Select, type Params } from "./ui";
 import { loadDB, type DB, flag } from "./model";
 import { Details, Surveys, Timeline, Countries } from "./explore";
-import { Dictionary, variables, Academy, Resources } from "./learn";
+import { Dictionary, variables, Resources } from "./learn";
+import { findLessons } from "./course";
+const Academy = lazy(() => import("./academy"));
 import { Structure, Linkage, Cases, FamilyProvider } from "./family";
 const Api = lazy(() => import("./research").then((m) => ({ default: m.Api })));
 const Coverage = lazy(() =>
@@ -200,6 +202,16 @@ function App() {
             x.key + " · " + t(x.zh, x.label),
             () => go("dictionary", { v: x.key }),
           ]),
+        ...findLessons(term)
+          .slice(0, 3)
+          .map(({ i, lesson }) => [
+            t("课程", "Lesson") +
+              " " +
+              String(i + 1).padStart(2, "0") +
+              " · " +
+              t(lesson[0], lesson[1]),
+            () => go("academy", { lesson: String(i) }),
+          ]),
         ...db.indicators
           .filter((i) => indicatorMatches(i, term))
           .slice(0, 4)
@@ -309,8 +321,8 @@ function App() {
                 <input
                   ref={input}
                   placeholder={t(
-                    "搜索国家、调查、变量或指标…",
-                    "Search countries, surveys, variables…",
+                    "搜索国家、调查、变量、指标或课程…",
+                    "Search countries, surveys, variables, courses…",
                   )}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}

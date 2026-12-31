@@ -67,3 +67,9 @@ npm test
 - URL 可分享公开筛选条件和详情，不共享家庭编辑、上传文件、勾选清单或个体数据。
 
 The DHS Program Indicator Data API, The Demographic and Health Surveys (DHS) Program. ICF. Originally funded by the United States Agency for International Development (USAID). Available from api.dhsprogram.com. Access dates are stored in each snapshot.
+
+## 学院与时间轴
+
+[DHS 学院](https://shalom-lab.github.io/dsh-explore/#academy) 的 13 节课按四个主题排列。可在课程目录或全局搜索中输入 V005、PSU 等关键词。每节课答对自测后在浏览器 localStorage 保存已通过的章节编号，不上传进度。src/course.ts 维护课程、题目和搜索词，src/academy.tsx 维护交互示例。
+
+[时间轴](https://shalom-lab.github.io/dsh-explore/#timeline?order=near) 中的调查选择规则决定每个国家选哪次调查，排序指标决定国家顺序。导出时 ReferenceYear 是参考年，Delta 为匹配调查年减参考年，YearGap 为其绝对值。按年份差距排序时未匹配的国家始终置后。SurveyCount 为调查年份及文件等筛选条件下的调查数，参考年窗口只参与选取匹配调查。

@@ -26,6 +26,7 @@ import {
   Tabs,
   list,
   type Col,
+  type T,
   type Params,
   useData,
   Status,
@@ -82,7 +83,7 @@ export function FilterBar({
       {!coverage && (
         <div className="row">
           <Num
-            label=""
+            label={t("调查年份", "Survey years")}
             value={+(p.from ?? db.years[0])}
             change={(v) => patch({ from: String(v) })}
           />
@@ -423,12 +424,13 @@ export function MatchOptions() {
         change={(v) => patch({ year: String(v) })}
       />
       <Num
-        label="±"
+        label={t("容许年差 ±", "Window ±")}
         value={+(p.range ?? 5)}
         change={(v) => patch({ range: String(v) })}
         max={100}
       />
       <Select
+        label={t("调查选择规则", "Select survey")}
         value={p.mode || "near"}
         change={(mode) => patch({ mode })}
         options={[
@@ -438,6 +440,18 @@ export function MatchOptions() {
         ]}
       />
     </div>
+  );
+}
+export function yearOffset(delta: number | null, t: T) {
+  if (delta == null) return "—";
+  if (delta === 0) return t("同年", "Same year");
+  const n = Math.abs(delta);
+  return t(
+    (delta < 0 ? "早 " : "晚 ") + n + " 年",
+    n +
+      " " +
+      (n === 1 ? "year" : "years") +
+      (delta < 0 ? " earlier" : " later"),
   );
 }
 export function Timeline() {
@@ -466,6 +480,41 @@ export function Timeline() {
         el.getBoundingClientRect().left -
         (el.clientWidth + 170) / 2;
   }, [ref, w, p.from, p.to, p.view]);
+  const sortFields = [
+    ["", "Country", t("国家名称", "Country")],
+    ["count", "SurveyCount", t("调查次数", "Survey count")],
+    ["year", "Year", t("匹配调查年份", "Matched year")],
+    ["near", "YearGap", t("年份差距", "Year gap")],
+    ["iso", "ISO3", "ISO3"],
+    ["survey", "SurveyId", "Survey ID"],
+    ["files", "Files", t("文件类型", "File types")],
+  ];
+  const [order, sortKey, sortTitle] =
+    sortFields.find(([value]) => value === (p.order || "")) || sortFields[0];
+  const desc = p.dir ? p.dir === "desc" : order === "count" || order === "year";
+  const direction =
+    order === "near"
+      ? desc
+        ? t("从远到近", "Farthest first")
+        : t("从近到远", "Closest first")
+      : order === "year"
+        ? desc
+          ? t("从新到旧", "Newest first")
+          : t("从旧到新", "Oldest first")
+        : order === "count"
+          ? desc
+            ? t("从多到少", "Most first")
+            : t("从少到多", "Fewest first")
+          : desc
+            ? "Z → A"
+            : "A → Z";
+  const setSort = (id: string, descending: boolean) =>
+    patch({
+      order: sortFields.find(([, key]) => key === id)?.[0] || "",
+      dir: descending ? "desc" : "asc",
+    });
+  const sortedCol = (r: Row) =>
+    order === "near" ? yearOffset(r.Delta, t) : (r[sortKey] ?? "—");
   const rows = db.countries
     .filter((c) => !p.countries || list(p.countries).includes(c.code))
     .map((c) => {
@@ -475,20 +524,25 @@ export function Timeline() {
         Country: c.name,
         ISO3: c.iso,
         SurveyId: hit?.id,
+        SurveyCount: ss.length,
         Year: hit?.year,
+        ReferenceYear: ref,
+        YearGap: hit ? Math.abs(hit.year - ref) : null,
         Delta: hit ? hit.year - ref : null,
         Files: uniq(hit?.files.map((f) => f.kind) || []).join(", "),
         ss,
         hit,
       };
     })
-    .sort((a, b) =>
-      p.order === "count"
-        ? b.ss.length - a.ss.length
-        : p.order === "near"
-          ? Math.abs(a.Delta ?? 999) - Math.abs(b.Delta ?? 999)
-          : 0,
-    );
+    .sort((a, b) => {
+      const x = (a as Row)[sortKey],
+        y = (b as Row)[sortKey];
+      if (x == null || x === "" || y == null || y === "")
+        return Number(x == null || x === "") - Number(y == null || y === "");
+      return (
+        (desc ? -1 : 1) * (typeof x === "number" ? x - y : x.localeCompare(y))
+      );
+    });
   return (
     <>
       <section className="card pad stack">
@@ -506,31 +560,67 @@ export function Timeline() {
               ]}
               change={(view) => patch({ view })}
             />
-            <Select
-              value={p.order || ""}
-              change={(order) => patch({ order })}
-              options={[
-                ["", t("国家名称", "Name")],
-                ["count", t("调查次数", "Survey count")],
-                ["near", t("年份差距", "Year gap")],
-              ]}
-            />
+            <div className="row timeline-sort">
+              <Select
+                label={t("排序指标", "Sort by")}
+                value={order}
+                change={(order) => patch({ order, dir: "" })}
+                options={sortFields.map(([id, , title]) => [id, title])}
+              />
+              <Button
+                aria-label={t("切换排序方向", "Reverse sort direction")}
+                onClick={() => setSort(sortKey, !desc)}
+              >
+                {desc ? "↓" : "↑"} {direction}
+              </Button>
+            </div>
             <b>
-              {rows.filter((r) => r.hit).length} / {rows.length}
+              {t("已匹配", "Matched")} {rows.filter((r) => r.hit).length} /{" "}
+              {rows.length}
             </b>
           </div>
           <Export
             name="timeline"
             rows={rows}
-            keys={["Country", "ISO3", "SurveyId", "Year", "Delta", "Files"]}
+            keys={[
+              "Country",
+              "ISO3",
+              "SurveyCount",
+              "SurveyId",
+              "Year",
+              "ReferenceYear",
+              "YearGap",
+              "Delta",
+              "Files",
+            ]}
           />
         </div>
+        {order === "near" && (
+          <small>
+            {t(
+              `按匹配调查年份与参考年（${ref}）之差的绝对值排序。早 2 年和晚 2 年的差距相同，未匹配的国家排在最后。`,
+              `Sorted by the absolute difference from ${ref}. Two years earlier and two years later are tied. Unmatched countries appear last.`,
+            )}
+          </small>
+        )}
         {p.view === "table" ? (
           <Grid
+            key={sortKey + direction}
             rows={rows}
-            cols={["Country", "ISO3", "SurveyId", "Year", "Delta", "Files"].map(
-              (k) => [k],
-            )}
+            externalSort={{ id: sortKey, desc, change: setSort }}
+            cols={[
+              ["Country", t("国家 / 地区", "Country")],
+              ["ISO3"],
+              ["SurveyCount", t("调查次数", "Survey count")],
+              ["SurveyId", "Survey ID"],
+              ["Year", t("匹配调查年份", "Matched year")],
+              [
+                "YearGap",
+                t(`年份差距（相对 ${ref}）`, `Year gap (vs ${ref})`),
+                (r) => yearOffset(r.Delta, t),
+              ],
+              ["Files", t("文件类型", "File types")],
+            ]}
             onRow={(r) => r.hit && open("survey", r.hit.id)}
           />
         ) : (
@@ -567,7 +657,14 @@ export function Timeline() {
               >
                 <thead>
                   <tr>
-                    <th>Country</th>
+                    <th>
+                      {t("国家 / 地区", "Country")}
+                      {order && (
+                        <span className="matrix-value">
+                          {sortTitle} {desc ? "↓" : "↑"}
+                        </span>
+                      )}
+                    </th>
                     {years.map((y) => (
                       <th
                         key={y}
@@ -582,7 +679,12 @@ export function Timeline() {
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.Country}>
-                      <td>{r.Country}</td>
+                      <td>
+                        {r.Country}
+                        {order && (
+                          <span className="matrix-value">{sortedCol(r)}</span>
+                        )}
+                      </td>
                       {years.map((y) => (
                         <td
                           className={

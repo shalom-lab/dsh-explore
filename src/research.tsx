@@ -31,7 +31,13 @@ import {
   list,
   type Params,
 } from "./ui";
-import { Fields, FilterBar, MatchOptions, filters } from "./explore";
+import {
+  Fields,
+  FilterBar,
+  MatchOptions,
+  filters,
+  yearOffset,
+} from "./explore";
 import { Chart, seriesChart } from "./charts";
 import { WorldMap } from "./overview";
 import { indicatorMatches } from "./topics";
@@ -887,8 +893,12 @@ export function Coverage() {
                   ["Survey", t("有调查", "Survey"), (r) => yes(r.Survey)],
                   ["Files", t("符合文件条件", "Files"), (r) => yes(r.Files)],
                   ["SurveyId"],
-                  ["Year"],
-                  ["Delta", "Δ"],
+                  ["Year", t("匹配调查年份", "Matched year")],
+                  [
+                    "Delta",
+                    t(`相对 ${year} 年`, `Change vs ${year}`),
+                    (r) => yearOffset(r.Delta, t),
+                  ],
                   ["Access", t("授权", "Access")],
                   ["Variable", t("变量存在", "Variable")],
                   ["Valid", t("有效观测", "Valid")],

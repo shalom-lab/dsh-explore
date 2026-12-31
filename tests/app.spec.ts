@@ -146,3 +146,60 @@ test("Chinese global search, survey-specific measures, national comparisons", as
   await page.getByText("趋势", { exact: true }).click();
   await expect(page.locator("canvas")).toBeVisible();
 });
+test("timeline names sorting metric and keeps header, matrix and dropdown in sync", async ({
+  page,
+}) => {
+  await page.goto(
+    "./#timeline?countries=AF%7CBD%7CNG%7CKE&types=DHS&range=3&year=2019",
+  );
+  const sort = page.getByLabel("排序指标", { exact: true });
+  await sort.selectOption("near");
+  await expect(page.locator("tbody tr").first()).toContainText("Nigeria");
+  await expect(page.getByText(/按匹配调查年份与参考年/)).toBeVisible();
+  await page.getByText("匹配表格", { exact: true }).click();
+  await expect(page.locator("tbody tr").nth(1)).toContainText("早 2 年");
+  await expect(page.locator("tbody tr").nth(2)).toContainText("晚 3 年");
+  await page.getByRole("button", { name: "切换排序方向" }).click();
+  await expect(page.locator("tbody tr").first()).toContainText("Kenya");
+  await expect(page.locator("tbody tr").last()).toContainText("Afghanistan");
+  await page.getByRole("columnheader", { name: /匹配调查年份/ }).click();
+  await expect(sort).toHaveValue("year");
+  await expect(
+    page.getByRole("columnheader", { name: /匹配调查年份/ }),
+  ).toHaveAttribute("aria-sort", /ascending|descending/);
+});
+test("academy explores real survey, validates answers, remembers progress and searches lessons", async ({
+  page,
+}) => {
+  await page.goto("./#academy");
+  await expect(page.locator(".lesson-tiles")).toContainText("BD2017DHS");
+  await page.locator(".lesson-tiles button").nth(1).click();
+  await expect(page.locator(".lesson-demo")).toContainText("BDPR7RDT.ZIP");
+  await page.locator(".quiz-options button").first().click();
+  await expect(page.getByRole("status")).toContainText("再想一想");
+  await page.locator(".quiz-options button").last().click();
+  await page.reload();
+  await expect(page.locator("progress")).toHaveAttribute("value", "1");
+  await page.getByPlaceholder("搜索课程、变量或关键词").fill("V005");
+  await page.locator(".course-entry").filter({ hasText: "权重与方差" }).click();
+  await expect(page.locator(".lab-example")).toContainText("0.75");
+  await page.getByPlaceholder(/搜索国家/).fill("分层整群抽样");
+  await page
+    .locator(".search button")
+    .filter({ hasText: "课程" })
+    .first()
+    .click();
+  await expect(page.locator(".lesson h2")).toHaveText("分层整群抽样");
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (let i = 0; i < 13; i++) {
+    await page.locator(".chapter-menu").click();
+    await page.locator(".course-entry").nth(i).click();
+    await expect(page.locator(".chapter-menu")).toContainText(
+      String(i + 1).padStart(2, "0"),
+    );
+    await expect(page.locator(".quiz-options button")).toHaveCount(3);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(391);
+  }
+});
