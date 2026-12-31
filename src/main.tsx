@@ -1,3 +1,4 @@
+import { indicatorMatches } from "./topics";
 import { useEffect, useState, useRef, useMemo, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -164,7 +165,7 @@ function App() {
           .map((a) => [t(a[1], a[2]), () => go(a[0])]),
         ...db.countries
           .filter((c) =>
-            [c.name, c.code, c.iso, c.iso2]
+            [c.name, c.zh, c.code, c.iso, c.iso2]
               .join(" ")
               .toLowerCase()
               .includes(term),
@@ -176,7 +177,7 @@ function App() {
           ]),
         ...db.surveys
           .filter((s) =>
-            [s.country, s.id, s.SurveyYearLabel]
+            [s.country, s.countryZh, s.id, s.SurveyYearLabel]
               .join(" ")
               .toLowerCase()
               .includes(term),
@@ -200,9 +201,7 @@ function App() {
             () => go("dictionary", { v: x.key }),
           ]),
         ...db.indicators
-          .filter((i) =>
-            [i.Label, i.IndicatorId].join(" ").toLowerCase().includes(term),
-          )
+          .filter((i) => indicatorMatches(i, term))
           .slice(0, 4)
           .map((i) => [
             i.IndicatorId + " · " + i.Label,

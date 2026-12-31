@@ -88,17 +88,18 @@ export function Export({
   const run = async (xlsx: boolean) => {
     const fields =
       keys ||
-      Object.keys(rows[0] || {}).filter((k) => typeof rows[0][k] !== "object");
+      Object.keys(rows[0] || {}).filter(
+        (k) => rows[0][k] == null || typeof rows[0][k] !== "object",
+      );
     const matrix = [fields, ...rows.map((r) => fields.map((k) => r[k] ?? ""))];
     try {
       if (xlsx) {
-        const write = (await import("write-excel-file")).default;
+        const write = (await import("write-excel-file/browser")).default;
         await write(
           matrix.map((r) =>
             r.map((v) => ({ value: typeof v === "number" ? v : String(v) })),
           ),
-          { fileName: name + ".xlsx" },
-        );
+        ).toFile(name + ".xlsx");
       } else
         download(
           name + ".csv",
@@ -417,10 +418,24 @@ export function Grid({
                   (onRow ? "click " : "") +
                   (mark?.(r.original) ? "highlight" : "")
                 }
-                onClick={() => onRow?.(r.original)}
+                tabIndex={onRow ? 0 : undefined}
+                onKeyDown={(e) => {
+                  if (e.target === e.currentTarget && e.key === "Enter")
+                    onRow?.(r.original);
+                }}
+                onClick={(e) => {
+                  if (!(e.target as Element).closest("a")) onRow?.(r.original);
+                }}
               >
                 {r.getVisibleCells().map((c) => (
-                  <td key={c.id}>
+                  <td
+                    key={c.id}
+                    title={
+                      typeof c.getValue() === "string"
+                        ? String(c.getValue()).slice(0, 800)
+                        : undefined
+                    }
+                  >
                     {flexRender(c.column.columnDef.cell, c.getContext())}
                   </td>
                 ))}

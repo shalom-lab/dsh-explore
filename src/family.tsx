@@ -1,3 +1,4 @@
+import { Relations } from "./relations";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { UserRound, Plus, RotateCcw, Trash2, ArrowRight } from "lucide-react";
 import {
@@ -306,13 +307,21 @@ export function Structure() {
             {t("一行代表", "One row per")} · {t(units[kind][0], units[kind][1])}
           </b>
         </div>
+        {kind === "HR" && (
+          <p className="notice">
+            {t(
+              "HR 宽表把名册成员放在同一行，后缀对应行号。切换到 PR 后，每位成员占一行。",
+              "HR repeats roster columns within a household. Suffixes mark member lines. In PR each member has one row.",
+            )}
+          </p>
+        )}
         <Grid
           rows={rows}
           mark={(r) => r._ids.includes(active)}
           cols={Object.keys(rows[0] || {})
             .filter((k) => k !== "_ids")
             .map((k) => {
-              const v = variables.find((a) => a.key === k);
+              const v = variables.find((a) => a.key === k.split("_")[0]);
               return [
                 k,
                 v ? (
@@ -320,7 +329,7 @@ export function Structure() {
                     className="link"
                     onClick={(e) => {
                       e.stopPropagation();
-                      go("dictionary", { v: k });
+                      go("dictionary", { v: v.key });
                     }}
                   >
                     {k}
@@ -368,6 +377,7 @@ export function Linkage() {
   const out = joinRows(l, [...r, ...extra], ka, kb);
   const many = (k: string) =>
     (["BR", "KR"].includes(k) &&
+      ![left, right].includes("PR") &&
       ![left, right].every((v) => ["BR", "KR"].includes(v))) ||
     (k === "PR" && maternal) ||
     (k !== "HR" && [left, right].includes("HR")) ||
@@ -385,23 +395,7 @@ export function Linkage() {
         <h2>
           {t("文件关系图 · 点击路径", "File relationships · select a path")}
         </h2>
-        <div className="row">
-          {pairs.map((k) => (
-            <Button
-              key={k}
-              variant={k === left + " " + right ? "default" : "outline"}
-              onClick={() =>
-                patch({
-                  left: k.split(" ")[0],
-                  right: k.split(" ")[1],
-                  example: "",
-                })
-              }
-            >
-              {k.replace(" ", " → ")}
-            </Button>
-          ))}
-        </div>
+        <Relations left={left} right={right} tables={tables} />
         <div className="row">
           <Select
             label={t("左表", "Left")}
@@ -437,10 +431,25 @@ export function Linkage() {
               <b>{relation}</b>
             </div>
             <p>
-              {t(
-                "PR 与出生史按儿童行号 B16 匹配，未同住或死亡可能无法匹配。伴侣用 V034 对 MV003，需核实伴侣资格与多配偶关系。请先清理特殊码并检查唯一性。",
-                "Match child lines via B16. Nonresidence or death can prevent matches. For partners verify V034, eligibility and polygyny. Clean special codes and check uniqueness.",
-              )}
+              {[left, right].includes("HR")
+                ? t(
+                    "家庭信息可重复到多行。汇总家庭属性时应按家庭去重。",
+                    "Household attributes repeat across member records. Deduplicate households before summarizing.",
+                  )
+                : maternal
+                  ? t(
+                      "多个孩子可以指向同一位母亲。核实母亲行号和访谈状态。",
+                      "Children may share one mother. Verify maternal line and interview status.",
+                    )
+                  : ![left, right].some((k) => ["PR", "MR"].includes(k))
+                    ? t(
+                        "同一母亲的多条活产共享女性行号。合并两份出生文件还需核对出生序号 BIDX。",
+                        "Births to one mother share her line. Check BIDX when joining two birth files.",
+                      )
+                    : t(
+                        "PR 与出生史按儿童行号 B16 匹配，未同住或死亡可能无法匹配。伴侣用 V034 对 MV003，需核实伴侣资格与多配偶关系。请先清理特殊码并检查唯一性。",
+                        "Match child lines via B16. Nonresidence or death can prevent matches. For partners verify V034, eligibility and polygyny. Clean special codes and check uniqueness.",
+                      )}
             </p>
             <Tabs
               value={unsafe ? "bad" : "ok"}

@@ -16,6 +16,7 @@ export type Survey = Row & {
 };
 export type Country = Row & {
   name: string;
+  zh?: string;
   code: string;
   iso: string;
   iso2: string;
@@ -44,6 +45,7 @@ export function normalize(
   phases: Row,
   updated: string,
 ) {
+  const regions = new Intl.DisplayNames(["zh-CN"], { type: "region" });
   const byCode: Record<string, Country> = {},
     byId: Record<string, Survey> = {};
   function add(c: Row) {
@@ -51,6 +53,9 @@ export function normalize(
     return (byCode[code] ??= {
       code,
       name: c.CountryName,
+      zh: /^[A-Z]{2}$/.test(c.ISO2_CountryCode)
+        ? regions.of(c.ISO2_CountryCode)
+        : "",
       iso: c.ISO3_CountryCode || "",
       iso2: c.ISO2_CountryCode || "",
       region: c.RegionName,
@@ -69,6 +74,7 @@ export function normalize(
       code: c.code,
       iso: c.iso,
       country: c.name,
+      countryZh: c.zh,
       year: +s.SurveyYear,
       type: s.SurveyType,
       phase: meta.phase || "—",
@@ -87,6 +93,7 @@ export function normalize(
       fileId: f.SurveyId + "~" + f.FileName,
       kind: parseFile(f.FileName)[1] || f.FileType,
       format: f.FileFormat.trim(),
+      DatasetURL: byId[f.SurveyId]?.meta.url || "",
     };
     byId[f.SurveyId]?.files.push(row);
     return row;
@@ -124,7 +131,7 @@ export async function loadDB(refresh = false) {
   const raw: Record<string, Row[]> = {};
   const ref = await asset("surveys");
   const cache = await read("catalog-v2");
-  if (!refresh && cache?.updated > ref.updated)
+  if (!refresh && cache?.updated >= ref.updated)
     return normalize(cache.raw, phases, cache.updated);
   const queue = Object.entries(catalog);
   async function worker() {
@@ -151,7 +158,9 @@ export async function query(q: string, force = false) {
   const ttl = q.startsWith("data?") ? 86400000 : 604800000;
   if (!force && cached && Date.now() - Date.parse(cached.updated) < ttl)
     return { ...cached, origin: "IndexedDB" };
-  const local = Object.entries(extras).find(([, v]) => v === q);
+  const local = Object.entries({ ...catalog, ...extras }).find(
+    ([, v]) => v === q,
+  );
   if (!force && local) return { ...(await asset(local[0])), origin: "JSON" };
   try {
     const result = {

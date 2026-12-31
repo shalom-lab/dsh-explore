@@ -1100,3 +1100,39 @@ footer {
     max-width: 100%;
   }
 }
+.graph {
+  width: 100%;
+  max-width: 850px;
+  min-width: 530px;
+  margin: auto;
+  background: var(--hover);
+  border-radius: 12px;
+}
+.node,
+.edge {
+  cursor: pointer;
+}
+.edge {
+  fill: none;
+}
+.edge path:last-child {
+  stroke: var(--muted);
+  opacity: 0.5;
+}
+.edge.active path:last-child,
+.edge:hover path:last-child {
+  stroke: var(--accent);
+  opacity: 1;
+}
+.node:hover rect {
+  stroke: var(--accent);
+}
+.matrix td:has(.dot + .dot) {
+  white-space: normal;
+}
+.matrix .dot {
+  vertical-align: middle;
+}
+.matrix .dot.picked {
+  outline-color: var(--link);
+}

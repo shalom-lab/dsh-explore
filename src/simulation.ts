@@ -50,7 +50,19 @@ export function simulate(
   const home = people.filter((p) => p.alive && p.home),
     line = (id: number) => home.findIndex((p) => p.id === id) + 1;
   const hh = { SurveyId: "SIM2019", HV001: 1, HV002: 1 };
-  const HR = [{ ...hh, HV009: home.length, _ids: home.map((x) => x.id) }];
+  const HR = [
+    {
+      ...hh,
+      HV009: home.length,
+      ...Object.fromEntries(
+        home.flatMap((x, i) => [
+          ["HV104_" + String(i + 1).padStart(2, "0"), x.sex],
+          ["HV105_" + String(i + 1).padStart(2, "0"), x.age],
+        ]),
+      ),
+      _ids: home.map((x) => x.id),
+    },
+  ];
   const PR = home.map((x) => ({
     ...hh,
     HVIDX: line(x.id),
@@ -191,12 +203,17 @@ export function sib(
   const mom = tables.IR.find((r) => r._ids[0] === m?.id);
   const other = people.filter((p) => p.mother === m?.id && p.id !== x?.id);
   const roster = tables.PR.find((r) => r._ids[0] === target);
-  const pr =
-    roster?.HV112 &&
-    tables.PR.some(
-      (r) => r._ids[0] !== target && r.HV112 === roster.HV112 && r.HV105 < 18,
-    );
-  const valid = x && x.alive && x.home && m && mom;
+  const candidates = tables.PR.filter(
+    (r) => r._ids[0] !== target && r.HV105 < 18,
+  );
+  const pr = !roster?.HV112
+    ? null
+    : candidates.some((r) => r.HV112 === roster.HV112)
+      ? true
+      : candidates.some((r) => r.HV112 == null)
+        ? null
+        : false;
+  const valid = x && x.age < 18 && x.alive && x.home && m && mom;
   const tests = [
     mom?.V201 >= 2,
     mom?.V218 >= 2,

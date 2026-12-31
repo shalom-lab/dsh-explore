@@ -22,7 +22,9 @@ export const examples = {
 export const extras = {
   ...examples,
   tfr: "data?indicatorIds=FE_FRTR_W_TFR",
-  geometry: "geometry?countryIds=BD&perpage=1",
+  under5: "data?indicatorIds=CM_ECMT_C_U5M",
+  electricity: "data?indicatorIds=HC_ELEC_H_ELC",
+  geometry: "geometry?countryIds=BD&perpage=20",
 };
 export function url(q, page = 1, size = 2000) {
   const u = new URL(base + q);

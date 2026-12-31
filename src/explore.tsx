@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useLayoutEffect } from "react";
 import { ArrowRight, RotateCcw, FileSearch, ChevronRight } from "lucide-react";
 import {
   type Row,
@@ -167,7 +167,7 @@ export function Countries() {
       };
     })
     .filter((c) =>
-      [c.name, c.iso, c.code, c.iso2]
+      [c.name, c.zh, c.iso, c.code, c.iso2]
         .join(" ")
         .toLowerCase()
         .includes(p.q?.toLowerCase() || ""),
@@ -217,7 +217,15 @@ export function Surveys({ files = false }: { files?: boolean }) {
         .sort((a, b) => b.year - a.year || a.country.localeCompare(b.country))
         .flatMap<Row>((s) => {
           const term = p.q?.trim().toLowerCase() || "";
-          const match = [s.id, s.country, s.iso, s.SurveyYearLabel, s.type]
+          const match = [
+            s.id,
+            s.country,
+            s.countryZh,
+            s.code,
+            s.iso,
+            s.SurveyYearLabel,
+            s.type,
+          ]
             .join(" ")
             .toLowerCase()
             .includes(term);
@@ -250,8 +258,9 @@ export function Surveys({ files = false }: { files?: boolean }) {
         }),
     [db, p, files],
   );
+  const selectedKeys = new Set(checked);
   const selected = checked.length
-    ? rows.filter((r) => checked.includes(r.fileId))
+    ? rows.filter((r) => selectedKeys.has(r.fileId))
     : rows;
   const common: Col[] = [
     [
@@ -288,7 +297,7 @@ export function Surveys({ files = false }: { files?: boolean }) {
             <input
               type="checkbox"
               aria-label={r.FileName}
-              checked={checked.includes(r.fileId)}
+              checked={selectedKeys.has(r.fileId)}
               onClick={(e) => e.stopPropagation()}
               onChange={(e) =>
                 set(
@@ -447,6 +456,16 @@ export function Timeline() {
     },
     (_, i) => Math.max(1800, +(p.from || db.years[0])) + i,
   );
+  const matrix = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = matrix.current;
+    const year = el?.querySelector<HTMLElement>("th.reference");
+    if (el && year)
+      el.scrollLeft +=
+        year.getBoundingClientRect().left -
+        el.getBoundingClientRect().left -
+        (el.clientWidth + 170) / 2;
+  }, [ref, w, p.from, p.to, p.view]);
   const rows = db.countries
     .filter((c) => !p.countries || list(p.countries).includes(c.code))
     .map((c) => {
@@ -541,7 +560,7 @@ export function Timeline() {
                 onChange={(e) => patch({ zoom: e.target.value })}
               />
             </div>
-            <div className="scroll matrix">
+            <div className="scroll matrix" ref={matrix}>
               <table
                 className="stickyFirst"
                 style={{ width: 170 + years.length * w }}

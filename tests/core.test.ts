@@ -109,3 +109,7 @@ test("pagination rejects partial responses", async () => {
     globalThis.fetch = original;
   }
 });
+test("PR remains unknown when another child lacks a maternal line", () => {
+  const unknown = initial.map((x) => (x.id === 4 ? { ...x, mother: 0 } : x));
+  assert.equal(sib(unknown, 5, 18, true, true, false)[6], null);
+});
