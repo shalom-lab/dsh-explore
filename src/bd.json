@@ -1,0 +1,257 @@
+{
+  "HV001": [
+    "Cluster number",
+    "RECH0.dta",
+    "V4"
+  ],
+  "HV002": [
+    "Household number",
+    "RECH0.dta",
+    "V5"
+  ],
+  "HV005": [
+    "Household sample weight (6 decimals)",
+    "RECH0.dta",
+    "V8"
+  ],
+  "HV009": [
+    "Number of household members",
+    "RECH0.dta",
+    "V13"
+  ],
+  "HV021": [
+    "Primary sampling unit",
+    "RECH0.dta",
+    "V25"
+  ],
+  "HV022": [
+    "Sample strata for sampling errors",
+    "RECH0.dta",
+    "V26"
+  ],
+  "HV023": [
+    "Stratification used in sample design",
+    "RECH0.dta",
+    "V27"
+  ],
+  "HV024": [
+    "Division",
+    "RECH0.dta",
+    "V28"
+  ],
+  "HV025": [
+    "Type of place of residence",
+    "RECH0.dta",
+    "V29"
+  ],
+  "HVIDX": [
+    "Line number",
+    "RECH1.dta",
+    "V55"
+  ],
+  "HV101": [
+    "Relationship to head",
+    "RECH1.dta",
+    "V56"
+  ],
+  "HV102": [
+    "Usual resident",
+    "RECH1.dta",
+    "V57"
+  ],
+  "HV103": [
+    "Slept last night",
+    "RECH1.dta",
+    "V58"
+  ],
+  "HV104": [
+    "Sex of household member",
+    "RECH1.dta",
+    "V59"
+  ],
+  "HV105": [
+    "Age of household members",
+    "RECH1.dta",
+    "V60"
+  ],
+  "HV111": [
+    "NA - Mother alive",
+    "RECH1.dta",
+    "V66"
+  ],
+  "HV112": [
+    "NA - Mother's line number",
+    "RECH1.dta",
+    "V67"
+  ],
+  "HV113": [
+    "NA - Father alive",
+    "RECH1.dta",
+    "V68"
+  ],
+  "HV114": [
+    "NA - Father's line number",
+    "RECH1.dta",
+    "V69"
+  ],
+  "HV201": [
+    "Source of drinking water",
+    "RECH2.dta",
+    "V86"
+  ],
+  "HV226": [
+    "Type of cooking fuel",
+    "RECH2.dta",
+    "V108"
+  ],
+  "HV270": [
+    "Wealth index combined",
+    "RECH2.dta",
+    "V175"
+  ],
+  "V001": [
+    "Cluster number",
+    "REC01.dta",
+    "V435"
+  ],
+  "V002": [
+    "Household number",
+    "REC01.dta",
+    "V436"
+  ],
+  "V003": [
+    "Respondent's line number",
+    "REC01.dta",
+    "V437"
+  ],
+  "V005": [
+    "Women's individual sample weight (6 decimals)",
+    "REC01.dta",
+    "V439"
+  ],
+  "V008": [
+    "Date of interview (CMC)",
+    "REC01.dta",
+    "V442"
+  ],
+  "V011": [
+    "Date of birth (CMC)",
+    "REC01.dta",
+    "V446"
+  ],
+  "V012": [
+    "Respondent's current age",
+    "REC01.dta",
+    "V447"
+  ],
+  "V034": [
+    "Line number of husband",
+    "REC01.dta",
+    "V469"
+  ],
+  "BIDX": [
+    "Birth column number",
+    "REC21.dta",
+    "V543"
+  ],
+  "BORD": [
+    "Birth order number",
+    "REC21.dta",
+    "V544"
+  ],
+  "B0": [
+    "Child is twin",
+    "REC21.dta",
+    "V545"
+  ],
+  "B1": [
+    "Month of birth",
+    "REC21.dta",
+    "V546"
+  ],
+  "B2": [
+    "Year of birth",
+    "REC21.dta",
+    "V547"
+  ],
+  "B3": [
+    "Date of birth (CMC)",
+    "REC21.dta",
+    "V548"
+  ],
+  "B4": [
+    "Sex of child",
+    "REC21.dta",
+    "V549"
+  ],
+  "B5": [
+    "Child is alive",
+    "REC21.dta",
+    "V550"
+  ],
+  "B7": [
+    "Age at death (months, imputed)",
+    "REC21.dta",
+    "V552"
+  ],
+  "B8": [
+    "Current age of child",
+    "REC21.dta",
+    "V553"
+  ],
+  "B9": [
+    "Child lives with whom",
+    "REC21.dta",
+    "V554"
+  ],
+  "B16": [
+    "Child's line number in household",
+    "REC21.dta",
+    "V560"
+  ],
+  "B19": [
+    "Current age of child in months (months since birth for dead children)",
+    "REC21.dta",
+    "V563"
+  ],
+  "V201": [
+    "Total children ever born",
+    "REC22.dta",
+    "V567"
+  ],
+  "V202": [
+    "Sons at home",
+    "REC22.dta",
+    "V568"
+  ],
+  "V203": [
+    "Daughters at home",
+    "REC22.dta",
+    "V569"
+  ],
+  "V204": [
+    "Sons elsewhere",
+    "REC22.dta",
+    "V570"
+  ],
+  "V205": [
+    "Daughters elsewhere",
+    "REC22.dta",
+    "V571"
+  ],
+  "V206": [
+    "Sons who have died",
+    "REC22.dta",
+    "V572"
+  ],
+  "V207": [
+    "Daughters who have died",
+    "REC22.dta",
+    "V573"
+  ],
+  "V218": [
+    "Number of living children",
+    "REC22.dta",
+    "V584"
+  ]
+}
